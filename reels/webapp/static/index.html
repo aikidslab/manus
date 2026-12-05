@@ -1,0 +1,823 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>릴스 스튜디오</title>
+<style>
+:root {
+  --bg: #FAF9F5;
+  --panel: #ffffff;
+  --ink: #1C2B22;
+  --muted: #8a8177;
+  --line: #e8e2da;
+  --accent: #1E7A52;
+  --accent-soft: #E7F1EA;
+  --ok: #2fa571;
+  --warn: #d99114;
+  --err: #d64545;
+  --radius: 14px;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", -apple-system, sans-serif;
+  background: var(--bg); color: var(--ink); font-size: 14px; line-height: 1.55;
+}
+button { font: inherit; cursor: pointer; border: none; border-radius: 9px; }
+button:disabled { opacity: .45; cursor: not-allowed; }
+input, textarea, select {
+  font: inherit; border: 1px solid var(--line); border-radius: 9px;
+  padding: 8px 10px; width: 100%; background: #fff; color: var(--ink);
+}
+input:focus, textarea:focus, select:focus { outline: 2px solid var(--accent-soft); border-color: var(--accent); }
+
+.layout { display: flex; height: 100vh; }
+
+/* ---------- 사이드바 ---------- */
+.sidebar {
+  width: 280px; min-width: 280px; background: var(--panel);
+  border-right: 1px solid var(--line); display: flex; flex-direction: column;
+}
+.logo { padding: 20px 18px 14px; display: flex; align-items: center; gap: 9px; }
+.logo .mark {
+  width: 34px; height: 34px; border-radius: 10px; background: var(--accent);
+  color: #fff; display: grid; place-items: center; font-size: 17px; font-weight: 800;
+}
+.logo h1 { font-size: 17px; font-weight: 800; }
+.logo small { display: block; color: var(--muted); font-weight: 500; font-size: 11px; }
+.new-buttons { display: flex; gap: 8px; padding: 0 18px 14px; }
+.new-buttons button {
+  flex: 1; padding: 9px 0; font-weight: 700; font-size: 13px;
+  background: var(--accent); color: #fff;
+}
+.new-buttons button.secondary { background: var(--accent-soft); color: var(--accent); }
+.plist { flex: 1; overflow-y: auto; padding: 4px 10px 20px; }
+.plist .empty { color: var(--muted); text-align: center; padding: 30px 10px; font-size: 13px; }
+.pitem {
+  padding: 11px 12px; border-radius: 11px; cursor: pointer; margin-bottom: 4px;
+  border: 1px solid transparent;
+}
+.pitem:hover { background: var(--bg); }
+.pitem.active { background: var(--accent-soft); border-color: #f6c8d1; }
+.pitem .name { font-weight: 700; font-size: 13.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pitem .meta { display: flex; align-items: center; gap: 6px; margin-top: 3px; color: var(--muted); font-size: 11.5px; }
+.sidebar-foot { padding: 12px 18px 16px; border-top: 1px solid var(--line); }
+.sidebar-foot button {
+  width: 100%; padding: 9px 0; font-weight: 700; font-size: 13px;
+  background: #efece7; color: var(--ink);
+}
+.keychips { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
+.keychip {
+  font-size: 11px; padding: 2px 9px; border-radius: 999px;
+  background: #efece7; color: var(--muted);
+}
+.keychip.on { background: #e3f4ec; color: var(--ok); }
+.setting-row { margin-bottom: 15px; }
+.setting-row .srow-head { display: flex; align-items: center; gap: 8px; margin-bottom: 5px; }
+.setting-row label { font-size: 12.5px; font-weight: 700; }
+.setting-row .state { font-size: 11.5px; color: var(--muted); }
+.setting-row .state.on { color: var(--ok); font-weight: 700; }
+.setting-row .del {
+  margin-left: auto; background: none; color: var(--err); font-size: 11.5px;
+  padding: 2px 6px; border: none;
+}
+.setting-group { border-top: 1px solid var(--line); padding-top: 14px; margin-top: 14px; }
+.setting-group h4 { font-size: 13.5px; margin-bottom: 4px; }
+.setting-group .glink { font-size: 12px; }
+.notice {
+  background: var(--accent-soft); border-radius: 10px; padding: 10px 13px;
+  font-size: 12.5px; color: #a3465a; margin-bottom: 14px;
+}
+.dots { display: flex; gap: 3px; margin-left: auto; }
+.dot { width: 7px; height: 7px; border-radius: 50%; background: var(--line); }
+.dot.on { background: var(--ok); }
+
+/* ---------- 메인 ---------- */
+.main { flex: 1; overflow-y: auto; padding: 26px 34px 120px; }
+.welcome { max-width: 620px; margin: 60px auto; text-align: center; color: var(--muted); }
+.welcome h2 { color: var(--ink); font-size: 21px; margin-bottom: 10px; }
+.phead { display: flex; align-items: flex-start; gap: 14px; margin-bottom: 22px; flex-wrap: wrap; }
+.phead h2 { font-size: 21px; font-weight: 800; }
+.phead .sub { color: var(--muted); font-size: 13px; margin-top: 3px; }
+.badge {
+  display: inline-block; padding: 3px 10px; border-radius: 999px;
+  background: var(--accent-soft); color: var(--accent); font-size: 12px; font-weight: 700;
+}
+.badge.gray { background: #efece7; color: var(--muted); }
+
+.step {
+  background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius);
+  margin-bottom: 14px; overflow: hidden;
+}
+.step-head {
+  display: flex; align-items: center; gap: 12px; padding: 15px 18px;
+}
+.step-num {
+  width: 30px; height: 30px; min-width: 30px; border-radius: 50%;
+  display: grid; place-items: center; font-weight: 800; font-size: 13px;
+  background: #efece7; color: var(--muted);
+}
+.step.done .step-num { background: var(--ok); color: #fff; }
+.step-title { font-weight: 700; font-size: 14.5px; }
+.step-desc { color: var(--muted); font-size: 12.5px; }
+.step-actions { margin-left: auto; display: flex; gap: 8px; align-items: center; }
+.step-body { padding: 0 18px 18px 60px; }
+.btn {
+  padding: 8px 16px; font-weight: 700; font-size: 13px;
+  background: var(--accent); color: #fff;
+}
+.btn.ghost { background: transparent; color: var(--accent); border: 1px solid #f2b8c4; }
+.btn.plain { background: #efece7; color: var(--ink); }
+.hint { color: var(--muted); font-size: 12px; margin-top: 8px; }
+.imgbox { display: flex; gap: 16px; flex-wrap: wrap; }
+.imgbox figure { text-align: center; }
+.imgbox img {
+  max-height: 220px; max-width: 200px; border-radius: 10px;
+  border: 1px solid var(--line); background: #fff;
+}
+.imgbox figcaption { font-size: 11.5px; color: var(--muted); margin-top: 5px; }
+video.preview { max-height: 300px; border-radius: 10px; border: 1px solid var(--line); }
+.usp-list { list-style: none; margin: 8px 0; }
+.usp-list li { padding: 4px 0 4px 18px; position: relative; }
+.usp-list li::before { content: "•"; color: var(--accent); position: absolute; left: 4px; font-weight: 800; }
+.filelinks { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+.filelinks button {
+  background: #fff; border: 1px solid var(--line); padding: 6px 12px;
+  font-size: 12.5px; color: var(--ink); border-radius: 8px;
+}
+.filelinks button:hover { border-color: var(--accent); color: var(--accent); }
+
+/* ---------- 작업 바 ---------- */
+.jobbar {
+  position: fixed; left: 280px; right: 0; bottom: 0;
+  background: #211d1a; color: #eee7de; padding: 10px 22px;
+  display: flex; align-items: center; gap: 14px; z-index: 40;
+}
+.jobbar .spin {
+  width: 14px; height: 14px; border: 2px solid #5c554d; border-top-color: var(--accent);
+  border-radius: 50%; animation: spin 1s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+.jobbar .title { font-weight: 700; font-size: 13px; }
+.jobbar .sub { color: #a89e93; font-size: 12px; }
+.jobbar .grow { flex: 1; }
+.jobbar button { background: #3a342e; color: #eee7de; padding: 6px 13px; font-size: 12.5px; }
+.jobbar button.accent { background: var(--accent); color: #fff; font-weight: 700; }
+.joblog {
+  position: fixed; left: 280px; right: 0; bottom: 44px; max-height: 260px;
+  overflow-y: auto; background: #2b2622; color: #cfc6bb;
+  font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 11.5px;
+  padding: 12px 22px; white-space: pre-wrap; display: none; z-index: 39;
+  border-top: 1px solid #443d36;
+}
+
+/* ---------- 모달 ---------- */
+.overlay {
+  position: fixed; inset: 0; background: rgba(30,25,20,.45);
+  display: none; place-items: center; z-index: 100; padding: 20px;
+}
+.overlay.show { display: grid; }
+.modal {
+  background: var(--panel); border-radius: 16px; width: 560px;
+  max-width: calc(100vw - 40px);
+  max-height: 88vh; overflow-y: auto; padding: 24px;
+}
+.modal h3 { font-size: 17px; margin-bottom: 16px; }
+.field { margin-bottom: 13px; }
+.field label { display: block; font-size: 12.5px; font-weight: 700; margin-bottom: 5px; }
+.field .opt { color: var(--muted); font-weight: 500; }
+.frow { display: flex; gap: 10px; }
+.frow .field { flex: 1; }
+.modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 18px; }
+.modal textarea { min-height: 90px; resize: vertical; }
+#textEditorArea { min-height: 300px; font-family: ui-monospace, Menlo, monospace; font-size: 12.5px; }
+.toast {
+  position: fixed; top: 18px; left: 50%; transform: translateX(-50%);
+  background: #211d1a; color: #fff; padding: 10px 20px; border-radius: 10px;
+  font-size: 13px; z-index: 200; display: none; max-width: 80%;
+}
+.toast.err { background: var(--err); }
+
+/* ---------- 반응형 (좁은 화면: 사이드바를 상단으로) ---------- */
+@media (max-width: 860px) {
+  .layout { flex-direction: column; height: auto; min-height: 100vh; }
+  .sidebar {
+    width: 100%; min-width: 0; border-right: none;
+    border-bottom: 1px solid var(--line);
+  }
+  .plist { max-height: 190px; }
+  .main { padding: 18px 14px 150px; }
+  .phead h2 { font-size: 18px; }
+  .step-head { flex-wrap: wrap; }
+  .step-actions { margin-left: 42px; width: 100%; margin-top: 4px; flex-wrap: wrap; }
+  .step-body { padding-left: 18px; }
+  .jobbar, .joblog { left: 0; flex-wrap: wrap; }
+  .modal { padding: 18px; }
+  .frow { flex-direction: column; gap: 0; }
+}
+</style>
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar">
+    <div class="logo">
+      <div class="mark">R</div>
+      <div>
+        <h1>릴스 스튜디오</h1>
+        <small>제품 릴스 제작 파이프라인</small>
+      </div>
+    </div>
+    <div class="new-buttons">
+      <button onclick="openModal('collectModal')">올리브영 수집</button>
+      <button class="secondary" onclick="openModal('initModal')">직접 등록</button>
+    </div>
+    <div class="plist" id="plist"><div class="empty">불러오는 중…</div></div>
+    <div class="sidebar-foot">
+      <button onclick="openSettings()">🔑 API 키 설정</button>
+      <div class="keychips" id="keychips"></div>
+    </div>
+  </aside>
+
+  <main class="main" id="main">
+    <div class="welcome">
+      <h2>제품을 선택하거나 새로 등록하세요</h2>
+      <p>올리브영 URL 하나면 뷰티 제품 정보·리뷰가 자동 수집됩니다.<br>
+      다른 제품은 포장 이미지와 USP만 있으면 시작할 수 있어요.</p>
+    </div>
+  </main>
+</div>
+
+<div class="joblog" id="joblog"></div>
+<div class="jobbar" id="jobbar" style="display:none"></div>
+
+<!-- 올리브영 수집 모달 -->
+<div class="overlay" id="collectModal">
+  <div class="modal">
+    <h3>올리브영 제품 수집</h3>
+    <div class="field">
+      <label>제품 상세 URL</label>
+      <input id="collectUrl" placeholder="https://www.oliveyoung.co.kr/store/goods/getGoodsDetail.do?goodsNo=...">
+    </div>
+    <p class="hint">브라우저 창이 열리며 제품 정보·대표 이미지·리뷰·상세 텍스트를 수집합니다 (약 1분).</p>
+    <div class="modal-actions">
+      <button class="btn plain" onclick="closeModals()">취소</button>
+      <button class="btn" onclick="submitCollect()">수집 시작</button>
+    </div>
+  </div>
+</div>
+
+<!-- 직접 등록 모달 -->
+<div class="overlay" id="initModal">
+  <div class="modal">
+    <h3>제품 직접 등록 <span class="opt" style="font-size:12px;color:var(--muted)">— 포장 이미지 + USP만으로 시작</span></h3>
+    <form id="initForm">
+      <div class="frow">
+        <div class="field">
+          <label>제품 ID</label>
+          <input name="product_id" placeholder="예: my-tumbler (영문/숫자/하이픈)" required pattern="[A-Za-z0-9_-]+">
+        </div>
+        <div class="field">
+          <label>카테고리</label>
+          <select name="category" id="categorySelect"></select>
+        </div>
+      </div>
+      <div class="field">
+        <label>제품명</label>
+        <input name="name" placeholder="예: 스텐 텀블러 500ml" required>
+      </div>
+      <div class="frow">
+        <div class="field">
+          <label>브랜드 <span class="opt">(선택)</span></label>
+          <input name="brand">
+        </div>
+        <div class="field">
+          <label>가격 <span class="opt">(선택)</span></label>
+          <input name="price" placeholder="예: 19,900원">
+        </div>
+      </div>
+      <div class="field">
+        <label>포장/누끼 이미지</label>
+        <input type="file" name="image" accept=".jpg,.jpeg,.png,.webp" required>
+      </div>
+      <div class="field">
+        <label>포장 외형 설명 <span class="opt">(영문 권장 — 캐릭터 품질 향상)</span></label>
+        <input name="packaging" placeholder="예: matte black stainless tumbler with bamboo lid">
+      </div>
+      <div class="field">
+        <label>USP (셀링포인트) <span class="opt">— 한 줄에 하나씩</span></label>
+        <textarea name="usp_text" placeholder="- 24시간 보온보냉 유지&#10;- 세척 쉬운 일체형 구조"></textarea>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn plain" onclick="closeModals()">취소</button>
+        <button type="submit" class="btn">등록</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- USP 편집 모달 -->
+<div class="overlay" id="uspModal">
+  <div class="modal">
+    <h3>USP 편집</h3>
+    <div class="field">
+      <label>한 줄에 하나씩 입력</label>
+      <textarea id="uspArea" style="min-height:160px"></textarea>
+    </div>
+    <div class="modal-actions">
+      <button class="btn plain" onclick="closeModals()">취소</button>
+      <button class="btn" onclick="saveUsp()">저장</button>
+    </div>
+  </div>
+</div>
+
+<!-- API 키 설정 모달 -->
+<div class="overlay" id="settingsModal">
+  <div class="modal">
+    <h3>🔑 API 키 설정</h3>
+    <div class="notice">
+      키는 <b>이 컴퓨터의 .env 파일에만</b> 저장됩니다 (git 커밋 제외, 소유자 전용 권한 600).
+      서버는 127.0.0.1 로컬 전용이며, 팀원 각자 자신의 계정으로 키를 발급받아 등록하세요.
+      저장된 키는 화면에 다시 표시되지 않습니다(마지막 4자리만).
+    </div>
+
+    <div class="setting-group" style="border-top:none;padding-top:0;margin-top:0">
+      <h4>Gemini — 캐릭터 이미지 생성</h4>
+      <p class="glink hint">발급: <a href="https://aistudio.google.com/apikey" target="_blank">Google AI Studio ↗</a> (개인 Google 계정으로 무료 발급)</p>
+      <div id="fields-gemini"></div>
+    </div>
+
+    <div class="setting-group">
+      <h4>Kling — 인트로 영상 생성</h4>
+      <p class="glink hint">
+        현재 영상 생성은 <b>본인 브라우저의 Kling 로그인</b>으로 동작하므로 키 없이도 사용 가능합니다
+        (계정 정보는 본인 Chrome 프로필에만 존재).
+        공식 API로 전환할 경우를 위해 <a href="https://app.klingai.com/global/dev" target="_blank">Kling 개발자 콘솔 ↗</a>의
+        AccessKey / SecretKey를 미리 등록해 둘 수 있습니다.
+      </p>
+      <div id="fields-kling"></div>
+    </div>
+
+    <div class="modal-actions">
+      <button class="btn plain" onclick="closeModals()">닫기</button>
+      <button class="btn" onclick="saveSettings()">저장</button>
+    </div>
+  </div>
+</div>
+
+<!-- 텍스트 뷰어/에디터 모달 -->
+<div class="overlay" id="textModal">
+  <div class="modal" style="width:760px">
+    <h3 id="textEditorTitle">파일</h3>
+    <div class="field"><textarea id="textEditorArea"></textarea></div>
+    <div class="modal-actions">
+      <button class="btn plain" onclick="closeModals()">닫기</button>
+      <button class="btn" id="textEditorSave" onclick="saveTextFile()">저장</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+let products = [];
+let selectedId = null;
+let categories = [];
+let activeJob = null;
+let logOpen = false;
+let editingTextKey = null;
+let settings = {};
+
+const SETTING_FIELDS = [
+  { key: "GEMINI_API_KEY", label: "Gemini API 키", secret: true, group: "gemini" },
+  { key: "KLING_ACCESS_KEY", label: "Kling AccessKey (선택)", secret: true, group: "kling" },
+  { key: "KLING_SECRET_KEY", label: "Kling SecretKey (선택)", secret: true, group: "kling" },
+  { key: "KLING_PROFILE_DIR", label: "Kling용 Chrome 프로필 경로 (선택, 비우면 기본값)", secret: false, group: "kling" },
+];
+
+const $ = (id) => document.getElementById(id);
+
+function toast(message, isError = false) {
+  const el = $("toast");
+  el.textContent = message;
+  el.className = "toast" + (isError ? " err" : "");
+  el.style.display = "block";
+  clearTimeout(el._t);
+  el._t = setTimeout(() => { el.style.display = "none"; }, 3500);
+}
+
+async function api(path, options = {}) {
+  if (options.json !== undefined) {
+    options.method = options.method || "POST";
+    options.headers = { "Content-Type": "application/json" };
+    options.body = JSON.stringify(options.json);
+    delete options.json;
+  }
+  const res = await fetch(path, options);
+  let data = null;
+  try { data = await res.json(); } catch (e) {}
+  if (!res.ok) throw new Error((data && data.error) || `요청 실패 (${res.status})`);
+  return data;
+}
+
+function openModal(id) { closeModals(); $(id).classList.add("show"); }
+function closeModals() { document.querySelectorAll(".overlay").forEach(el => el.classList.remove("show")); }
+document.querySelectorAll(".overlay").forEach(el =>
+  el.addEventListener("click", (e) => { if (e.target === el) closeModals(); }));
+
+/* ---------- 제품 목록 ---------- */
+async function loadMeta() {
+  const meta = await api("/api/meta");
+  categories = meta.categories;
+  $("categorySelect").innerHTML = categories
+    .map(c => `<option value="${c.key}">${c.label}</option>`).join("");
+}
+
+async function loadProducts(keepSelection = true) {
+  products = await api("/api/products");
+  renderList();
+  if (keepSelection && selectedId && products.some(p => p.product_id === selectedId)) {
+    renderDetail();
+  } else if (products.length && !selectedId) {
+    select(products[0].product_id);
+  }
+}
+
+function statusDots(s) {
+  const keys = ["packaging", "prompts", "character", "video", "script"];
+  return `<span class="dots">` +
+    keys.map(k => `<span class="dot ${s[k] ? "on" : ""}"></span>`).join("") +
+    `</span>`;
+}
+
+function renderList() {
+  const box = $("plist");
+  if (!products.length) {
+    box.innerHTML = `<div class="empty">아직 제품이 없습니다.<br>위 버튼으로 등록해 보세요.</div>`;
+    return;
+  }
+  box.innerHTML = products.map(p => `
+    <div class="pitem ${p.product_id === selectedId ? "active" : ""}" onclick="select('${p.product_id}')">
+      <div class="name">${escapeHtml(p.name || p.product_id)}</div>
+      <div class="meta">
+        <span>${catLabel(p.category)}</span>
+        ${p.busy ? '<span style="color:var(--warn)">작업 중</span>' : ""}
+        ${statusDots(p.status)}
+      </div>
+    </div>`).join("");
+}
+
+function geminiReady() {
+  return !!settings.GEMINI_API_KEY?.set;
+}
+
+function catLabel(key) {
+  const c = categories.find(c => c.key === key);
+  return c ? c.label.replace(/ \(.*\)/, "") : key;
+}
+
+function escapeHtml(s) {
+  return String(s ?? "").replace(/[&<>"']/g, m =>
+    ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+}
+
+function select(id) {
+  selectedId = id;
+  renderList();
+  renderDetail();
+}
+
+/* ---------- 상세 ---------- */
+function renderDetail() {
+  const p = products.find(x => x.product_id === selectedId);
+  if (!p) return;
+  const s = p.status;
+  const busy = p.busy;
+  const ts = Date.now();
+
+  const reviewLine = p.review_summary
+    ? `리뷰 ${p.review_summary.count}건 수집 (품질: ${p.review_summary.quality}` +
+      (p.review_summary.rating ? `, 평점 ${p.review_summary.rating}` : "") + `)`
+    : "";
+
+  $("main").innerHTML = `
+  <div class="phead">
+    <div>
+      <h2>${escapeHtml(p.name || p.product_id)}</h2>
+      <div class="sub">
+        ${p.brand ? escapeHtml(p.brand) + " · " : ""}${p.price_display ? escapeHtml(p.price_display) + " · " : ""}ID: ${p.product_id}
+        ${p.source_url ? ` · <a href="${escapeHtml(p.source_url)}" target="_blank">원본 페이지 ↗</a>` : ""}
+      </div>
+    </div>
+    <span class="badge">${catLabel(p.category)}</span>
+    <span class="badge gray">${p.source_type === "oliveyoung" ? "올리브영 수집" : "직접 등록"}</span>
+  </div>
+
+  <div class="step ${s.packaging && s.usp_count ? "done" : ""}">
+    <div class="step-head">
+      <div class="step-num">1</div>
+      <div>
+        <div class="step-title">제품 정보 · USP</div>
+        <div class="step-desc">${s.usp_count ? `USP ${s.usp_count}건 등록됨` : "USP를 입력하면 프롬프트 품질이 좋아집니다"}${reviewLine ? " · " + reviewLine : ""}</div>
+      </div>
+      <div class="step-actions">
+        <button class="btn ghost" onclick="openUspEditor()">USP 편집</button>
+      </div>
+    </div>
+    <div class="step-body">
+      <div class="imgbox">
+        ${s.packaging ? `<figure><img src="/api/products/${p.product_id}/image/packaging?t=${ts}"><figcaption>포장 이미지</figcaption></figure>` : `<p class="hint">포장 이미지 없음 — products/${p.product_id}/assets/packaging.jpg 로 추가하세요.</p>`}
+        <div style="flex:1;min-width:220px">
+          ${p.usp.length ? `<ul class="usp-list">${p.usp.map(u => `<li>${escapeHtml(u)}</li>`).join("")}</ul>` : `<p class="hint">등록된 USP가 없습니다.</p>`}
+          <div class="filelinks">
+            ${p.source_type === "oliveyoung" ? `
+              <button onclick="openTextViewer('detail_text','상세페이지 텍스트 (USP 참고용)')">상세 텍스트 보기</button>
+              <button onclick="openTextViewer('reviews','수집 리뷰 리포트')">리뷰 리포트 보기</button>` : ""}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="step ${s.prompts ? "done" : ""}">
+    <div class="step-head">
+      <div class="step-num">2</div>
+      <div>
+        <div class="step-title">프롬프트 생성</div>
+        <div class="step-desc">캐릭터 이미지 · Kling 인트로 · Flow 본편 5컷 프롬프트를 카테고리 프리셋으로 생성</div>
+      </div>
+      <div class="step-actions">
+        <button class="btn ${s.prompts ? "ghost" : ""}" onclick="genPrompts()" ${busy ? "disabled" : ""}>${s.prompts ? "다시 생성" : "프롬프트 생성"}</button>
+      </div>
+    </div>
+    ${s.prompts ? `<div class="step-body"><div class="filelinks">
+      <button onclick="openTextEditor('character_prompt','캐릭터 이미지 프롬프트')">캐릭터 프롬프트 편집</button>
+      <button onclick="openTextEditor('kling_prompt','Kling 인트로 프롬프트')">Kling 프롬프트 편집</button>
+      <button onclick="openTextEditor('flow','Flow 본편 프롬프트 (JSON)')">Flow 프롬프트 편집</button>
+    </div></div>` : ""}
+  </div>
+
+  <div class="step ${s.character ? "done" : ""}">
+    <div class="step-head">
+      <div class="step-num">3</div>
+      <div>
+        <div class="step-title">캐릭터 이미지 생성</div>
+        <div class="step-desc">Gemini가 포장 이미지를 의인화 캐릭터로 변환 (약 10~30초)</div>
+      </div>
+      <div class="step-actions">
+        <button class="btn ${s.character ? "ghost" : ""}" onclick="genCharacter()" ${busy || !s.packaging || !s.prompts || !geminiReady() ? "disabled" : ""}>${s.character ? "다시 생성" : "이미지 생성"}</button>
+      </div>
+    </div>
+    ${s.character ? `<div class="step-body"><div class="imgbox">
+      <figure><img src="/api/products/${p.product_id}/image/character?t=${ts}"><figcaption>character_main</figcaption></figure>
+    </div></div>` : (!geminiReady() ? `<div class="step-body"><p class="hint">Gemini API 키가 필요합니다. <a href="#" onclick="openSettings();return false">🔑 API 키 설정</a>에서 본인 키를 등록하세요.</p></div>` : (!s.prompts ? `<div class="step-body"><p class="hint">먼저 2단계 프롬프트를 생성하세요.</p></div>` : ""))}
+  </div>
+
+  <div class="step ${s.video ? "done" : ""}">
+    <div class="step-head">
+      <div class="step-num">4</div>
+      <div>
+        <div class="step-title">Kling 인트로 영상</div>
+        <div class="step-desc">5초 인트로 자동 생성 — 브라우저 창이 열리며 <b>약 15~25분</b> 소요</div>
+      </div>
+      <div class="step-actions">
+        <button class="btn plain" onclick="genVideo(true)" ${busy ? "disabled" : ""}>다운로드만 재시도</button>
+        <button class="btn ${s.video ? "ghost" : ""}" onclick="genVideo(false)" ${busy || !(s.character || s.packaging) || !s.prompts ? "disabled" : ""}>${s.video ? "다시 생성" : "영상 생성"}</button>
+      </div>
+    </div>
+    ${s.video ? `<div class="step-body">
+      <video class="preview" controls src="/api/products/${p.product_id}/video-file?t=${ts}"></video>
+    </div>` : ""}
+  </div>
+
+  <div class="step ${s.script ? "done" : ""}">
+    <div class="step-head">
+      <div class="step-num">5</div>
+      <div>
+        <div class="step-title">대본 · Flow 본편 (수작업)</div>
+        <div class="step-desc">대본을 작성하고, Flow에서 캐릭터 이미지 + 컷별 프롬프트로 본편 5컷을 제작</div>
+      </div>
+      <div class="step-actions">
+        <button class="btn ghost" onclick="openTextEditor('script','대본 (script.md)')">대본 편집</button>
+      </div>
+    </div>
+    <div class="step-body">
+      <p class="hint">Flow 작업 순서: ① 캐릭터 이미지 다운로드 → ② Flow에 업로드 → ③ flow_prompt_v1.json의 컷별 prompt_en + dialogue 입력 → ④ 완성 컷을 video/flow_exports/에 저장</p>
+    </div>
+  </div>`;
+}
+
+/* ---------- 액션 ---------- */
+async function submitCollect() {
+  const url = $("collectUrl").value.trim();
+  if (!url) return toast("URL을 입력하세요", true);
+  try {
+    await api("/api/products/collect", { json: { url } });
+    closeModals();
+    toast("수집을 시작했습니다. 하단 작업 로그를 확인하세요.");
+  } catch (e) { toast(e.message, true); }
+}
+
+$("initForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const fd = new FormData(e.target);
+  try {
+    const p = await api("/api/products/init", { method: "POST", body: fd });
+    closeModals();
+    e.target.reset();
+    await loadProducts(false);
+    select(p.product_id);
+    toast("제품이 등록되었습니다.");
+  } catch (err) { toast(err.message, true); }
+});
+
+function openUspEditor() {
+  const p = products.find(x => x.product_id === selectedId);
+  $("uspArea").value = p.usp.join("\n");
+  openModal("uspModal");
+}
+
+async function saveUsp() {
+  try {
+    await api(`/api/products/${selectedId}/usp`, { method: "PUT", json: { text: $("uspArea").value } });
+    closeModals();
+    await loadProducts();
+    toast("USP가 저장되었습니다.");
+  } catch (e) { toast(e.message, true); }
+}
+
+async function genPrompts() {
+  try {
+    await api(`/api/products/${selectedId}/prompts`, { method: "POST" });
+    await loadProducts();
+    toast("프롬프트 3종이 생성되었습니다.");
+  } catch (e) { toast(e.message, true); }
+}
+
+async function genCharacter() {
+  try {
+    await api(`/api/products/${selectedId}/character`, { method: "POST" });
+    toast("캐릭터 이미지 생성을 시작했습니다.");
+    await loadProducts();
+  } catch (e) { toast(e.message, true); }
+}
+
+async function genVideo(downloadOnly) {
+  if (!downloadOnly && !confirm("Kling 영상 생성은 약 15~25분이 걸립니다. 시작할까요?")) return;
+  try {
+    await api(`/api/products/${selectedId}/video`, { json: { download_only: downloadOnly } });
+    toast(downloadOnly ? "다운로드 재시도를 시작했습니다." : "Kling 영상 생성을 시작했습니다.");
+    await loadProducts();
+  } catch (e) { toast(e.message, true); }
+}
+
+/* ---------- API 키 설정 ---------- */
+async function loadSettings() {
+  try {
+    settings = await api("/api/settings");
+    renderKeyChips();
+  } catch (e) { /* 무시 */ }
+}
+
+function renderKeyChips() {
+  const gemini = settings.GEMINI_API_KEY?.set;
+  const klingApi = settings.KLING_ACCESS_KEY?.set && settings.KLING_SECRET_KEY?.set;
+  $("keychips").innerHTML = `
+    <span class="keychip ${gemini ? "on" : ""}">Gemini ${gemini ? "✓" : "미등록"}</span>
+    <span class="keychip ${klingApi ? "on" : ""}">Kling API ${klingApi ? "✓" : "선택"}</span>`;
+}
+
+function openSettings() {
+  for (const group of ["gemini", "kling"]) {
+    $(`fields-${group}`).innerHTML = SETTING_FIELDS.filter(f => f.group === group).map(f => {
+      const cur = settings[f.key] || {};
+      return `
+      <div class="setting-row">
+        <div class="srow-head">
+          <label>${f.label}</label>
+          <span class="state ${cur.set ? "on" : ""}">${cur.set ? `등록됨 ${escapeHtml(cur.preview)}` : "미등록"}</span>
+          ${cur.set ? `<button class="del" onclick="deleteKey('${f.key}')">삭제</button>` : ""}
+        </div>
+        <input id="set-${f.key}" type="${f.secret ? "password" : "text"}"
+          placeholder="${cur.set ? "변경할 때만 입력" : (f.secret ? "키 입력" : "경로 입력")}" autocomplete="off">
+      </div>`;
+    }).join("");
+  }
+  openModal("settingsModal");
+}
+
+async function saveSettings() {
+  const updates = {};
+  for (const f of SETTING_FIELDS) {
+    const value = $(`set-${f.key}`).value.trim();
+    if (value) updates[f.key] = value;
+  }
+  if (!Object.keys(updates).length) { closeModals(); return; }
+  try {
+    settings = await api("/api/settings", { method: "PUT", json: updates });
+    renderKeyChips();
+    closeModals();
+    renderDetail();
+    toast("저장되었습니다. 키는 이 컴퓨터의 .env에만 기록됩니다.");
+  } catch (e) { toast(e.message, true); }
+}
+
+async function deleteKey(key) {
+  if (!confirm("이 키를 .env에서 삭제할까요?")) return;
+  try {
+    settings = await api("/api/settings", { method: "PUT", json: { [key]: "" } });
+    renderKeyChips();
+    openSettings();  // 모달 갱신
+    renderDetail();
+    toast("삭제되었습니다.");
+  } catch (e) { toast(e.message, true); }
+}
+
+/* ---------- 텍스트 파일 ---------- */
+async function openTextEditor(key, title) { await openTextFile(key, title, true); }
+async function openTextViewer(key, title) { await openTextFile(key, title, false); }
+
+async function openTextFile(key, title, editable) {
+  try {
+    const data = await api(`/api/products/${selectedId}/text/${key}`);
+    editingTextKey = editable ? key : null;
+    $("textEditorTitle").textContent = title;
+    $("textEditorArea").value = data.content || (data.exists ? "" : "(파일이 아직 없습니다)");
+    $("textEditorArea").readOnly = !editable;
+    $("textEditorSave").style.display = editable ? "" : "none";
+    openModal("textModal");
+  } catch (e) { toast(e.message, true); }
+}
+
+async function saveTextFile() {
+  if (!editingTextKey) return;
+  try {
+    await api(`/api/products/${selectedId}/text/${editingTextKey}`,
+      { method: "PUT", json: { content: $("textEditorArea").value } });
+    closeModals();
+    await loadProducts();
+    toast("저장되었습니다.");
+  } catch (e) { toast(e.message, true); }
+}
+
+/* ---------- 작업 폴링 ---------- */
+async function pollJobs() {
+  try {
+    const data = await api("/api/jobs");
+    const prev = activeJob;
+    activeJob = data.active;
+
+    if (activeJob) {
+      const detail = await api(`/api/jobs/${activeJob.id}`);
+      renderJobBar(detail);
+      $("joblog").textContent = detail.log.join("\n");
+      if (logOpen) $("joblog").scrollTop = $("joblog").scrollHeight;
+    } else {
+      $("jobbar").style.display = "none";
+      $("joblog").style.display = "none";
+      if (prev) {  // 작업이 막 끝남 → 새로고침
+        const finished = data.recent.find(j => j.id === prev.id);
+        if (finished) {
+          toast(finished.status === "done"
+            ? `완료: ${finished.title}`
+            : `실패: ${finished.title} — ${finished.error}`, finished.status !== "done");
+        }
+        await loadProducts();
+      }
+    }
+  } catch (e) { /* 서버 재시작 등 일시 오류 무시 */ }
+  setTimeout(pollJobs, 2000);
+}
+
+function renderJobBar(job) {
+  const bar = $("jobbar");
+  bar.style.display = "flex";
+  const waiting = job.status === "waiting_user";
+  bar.innerHTML = `
+    ${waiting ? "⏸" : '<div class="spin"></div>'}
+    <span class="title">${escapeHtml(job.title)}</span>
+    <span class="sub">${waiting ? escapeHtml(job.waiting_message) : (job.status === "queued" ? "대기 중" : "진행 중")}</span>
+    <div class="grow"></div>
+    ${waiting ? `<button class="accent" onclick="resumeJob('${job.id}')">완료 — 계속 진행</button>` : ""}
+    <button onclick="toggleLog()">${logOpen ? "로그 접기" : "로그 보기"}</button>`;
+}
+
+async function resumeJob(id) {
+  try { await api(`/api/jobs/${id}/resume`, { method: "POST" }); }
+  catch (e) { toast(e.message, true); }
+}
+
+function toggleLog() {
+  logOpen = !logOpen;
+  $("joblog").style.display = logOpen ? "block" : "none";
+  if (activeJob) renderJobBar(activeJob);
+}
+
+/* ---------- 시작 ---------- */
+(async function start() {
+  await Promise.all([loadMeta(), loadSettings()]);
+  await loadProducts();
+  pollJobs();
+})();
+</script>
+</body>
+</html>
